@@ -1,7 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { SarvamManagedAgents } from "@sarvam/managed-agents";
 
-const sarvam = new SarvamManagedAgents();
+const apiKey = process.env.SARVAM_API_KEY;
+
+if(!apiKey) {
+  throw new Error("Missing SARVAM_API_KEY. Set it in the environment before running this script.");
+}
+
+const sarvam = new SarvamManagedAgents({ apiKey });
 const SKILLS = ["medium-blog-writer", "blog-card-review", "sarvam-docx"];
 const instructions = await readFile(new URL("./INSTRUCTIONS.md", import.meta.url), "utf8");
 

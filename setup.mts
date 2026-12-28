@@ -9,7 +9,7 @@ const instructions = await readFile(new URL("./INSTRUCTIONS.md", import.meta.url
 const skillIds: string[] = [];
 for(const name of SKILLS) {
     let id: string | undefined;
-    for await (const s of sarvam.skills.list({ q: name })) {
+    for await (const s of sarvam.skills.list({ q: name, limit: 100 })) {
         if(s.name === name) { 
             id = s.id; 
             break; 

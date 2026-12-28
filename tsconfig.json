@@ -7,9 +7,11 @@
 
     // Environment Settings
     // See also https://aka.ms/tsconfig/module
-    "module": "nodenext",
-    "target": "es2022",
-    "types": ["node"],
+    "target": "es2024",
+		"lib": ["es2024"],
+		"module": "preserve",
+		"moduleResolution": "bundler",
+    "types": ["node", "@cloudflare/vitest-plugin/types"],
     // For nodejs:
     // "lib": ["esnext"],
     // "types": ["node"],
@@ -41,7 +43,7 @@
     "moduleDetection": "force",
     "skipLibCheck": true,
 
-    "moduleResolution": "nodenext",
     "noEmit": true,
-  }
+  },
+  "include": ["src", "test", "cloudflare.config.ts", ".cloudflare/types"]
 }

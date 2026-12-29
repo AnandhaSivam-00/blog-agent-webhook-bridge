@@ -20,7 +20,6 @@ export default {
 		const raw = await req.text();
 		const ev = JSON.parse(raw);
 		if(ev.verification_token) {
-			console.log(ev.verification_token); // setup only
 			return new Response("ok");
 		}
 
@@ -28,13 +27,6 @@ export default {
 		if(!isComment && ev.type !== "page.properties_updated") {
 			return new Response("ignored");
 		}
-
-		const pageId = isComment ? ev.data.page_id : ev.entity.id;
-		const page = await notion(`pages/${pageId}`, env.NOTION_TOKEN);
-    	if(page.parent.data_source_id !== env.DATA_SOURCE_ID) {
-			return new Response("other board");
-		}
-
 		const enc = new TextEncoder();
 		const key = await crypto.subtle.importKey(
 			"raw", 
@@ -55,6 +47,12 @@ export default {
 			});
 		}
 
+		const pageId = isComment ? ev.data.page_id : ev.entity.id;
+		const page = await notion(`pages/${pageId}`, env.NOTION_TOKEN);
+    	if(page.parent.data_source_id !== env.DATA_SOURCE_ID) {
+			return new Response("other board");
+		}
+
 		let fire = false;
 		let status = "";
 		if(isComment) {
@@ -66,6 +64,8 @@ export default {
 			status = page.properties.Status?.status?.name ?? page.properties.Status?.select?.name ?? "";
 			fire = (await env.KV.get(pageId)) === "In progress" && status === "Needs review";
 		}
+
+		console.log({ type: ev.type, pageId, previous: await env.KV.get(pageId), status, fire }); // only for testing
 
 		if(fire) {
 			const result = await fetch(env.TRIGGER_URL, {
@@ -80,6 +80,8 @@ export default {
 					reason: isComment ? "comment" : "status" 
 				}),
 			});
+
+			console.log("sarvam", result.status, await result.text());
 
 			if(!result.ok) {
 				return new Response("trigger failed", { status: 502 });

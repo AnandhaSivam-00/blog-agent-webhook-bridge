@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { SarvamManagedAgents } from "@sarvam/managed-agents";
 
+process.loadEnvFile(new URL("../../.env", import.meta.url)); 
+
 const apiKey = process.env.SARVAM_API_KEY;
 
 if(!apiKey) {

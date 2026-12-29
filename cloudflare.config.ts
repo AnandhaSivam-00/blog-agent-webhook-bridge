@@ -3,7 +3,7 @@ import * as entrypoint from "./src/index.js" with { type: "cf-worker" };
 
 export default defineConfig({
 	worker: {
-		name: "blog-webhook-worker",
+		name: "blog-agent-webhook-bridge",
 		compatibilityDate: "2026-12-17",
 		entrypoint,
 		observability: {

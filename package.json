@@ -15,8 +15,15 @@
         "test": "vp test",
         "worker-typecheck": "cf workers types && vp check --no-fmt --no-lint"
     },
-    "keywords": [],
-    "author": "",
+    "keywords": [
+        "cloudflare",
+        "workers",
+        "notion",
+        "sarvam",
+        "agent",
+        "webhook"
+    ],
+    "author": "anand",
     "license": "ISC",
     "devEngines": {
         "packageManager": {

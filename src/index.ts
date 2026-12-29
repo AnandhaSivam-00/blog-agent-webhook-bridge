@@ -65,8 +65,6 @@ export default {
 			fire = (await env.KV.get(pageId)) === "In progress" && status === "Needs review";
 		}
 
-		console.log({ type: ev.type, pageId, previous: await env.KV.get(pageId), status, fire }); // only for testing
-
 		if(fire) {
 			const result = await fetch(env.TRIGGER_URL, {
 				method: "POST",
@@ -80,8 +78,6 @@ export default {
 					reason: isComment ? "comment" : "status" 
 				}),
 			});
-
-			console.log("sarvam", result.status, await result.text());
 
 			if(!result.ok) {
 				return new Response("trigger failed", { status: 502 });

@@ -21,6 +21,7 @@ export default defineConfig({
 			SARVAM_API_KEY: bindings.secret(),
 			SARVAM_AGENT_TRIGGER_TOKEN: bindings.secret(),
 			NOTION_TOKEN: bindings.secret(),
+			NOTION_WEBHOOK_VERIFICATION_TOKEN: bindings.secret(),
 			KV: bindings.kv({
 				id: "4b3d32049a6f4a97aa4c6dba2e54f24f",
 			}),

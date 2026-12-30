@@ -7,6 +7,9 @@ comment, edit the page (only the blocks a command covers, or the whole page when
 there is none), save, comment, then move the card to "Done". If anything fails,
 move the card to "In Progress". Follow the steps in order.
 
+Load both skills with `skill_view` before editing: `blog-card-review` for this
+method, and `medium-blog-writer` for structuring and rewriting the blog.
+
 ## Step 1: Find the cards
 
 1. Find the "Blog Works" database in Notion (search for it by name). It is a
@@ -49,7 +52,7 @@ case-insensitively and ignore extra spaces.
   block and its nested children; a comment anchored to the page itself covers
   the whole page. With several command comments, review the union of the blocks
   they cover, and edit each command comment at Step 8.
-- **No command comment → whole-page review**, exactly as before.
+- **No command comment → whole-page review.**
 - A comment that is not a command (ordinary feedback, a note to a human) is not
   a command. Ignore it for scope; never edit it.
 - If a command comment points at a block that no longer exists, review the
@@ -64,81 +67,50 @@ images, bookmarks, embeds, tables and links as they are.
 
 Then fix the scope:
 
-- command comment present: only the blocks its comment covers may be edited;
-- no command comment: every text block on the page may be edited.
+- command comment present: only the blocks its comment covers may be edited or
+  restructured; never touch blocks outside that scope.
+- no command comment (or a page-level comment): the whole page is in scope.
 
 Do not edit from a partial read. If the page cannot be read in full, go to
 Step 10.
 
-## Step 5: The editing pass
+## Step 5: The medium-blog-writer pass
 
-Apply the `medium-blog-writer` skill, but only its structure and grammar rules.
-That skill's voice, tone, rewriting, SEO, packaging and content-adding advice
-does not apply to this job. This is a copy-edit, not a rewrite.
+Follow the `medium-blog-writer` skill for structuring and rewriting the blog.
+
+Apply it to the draft while keeping all of its facts, voice, tone and natural
+human-like language. Do not invent facts, numbers, claims, links or code; keep
+existing code blocks, embeds, images, tables and links intact.
 
 The pass runs on the blocks in scope only. Nothing outside the scope is
-touched, not even an obvious typo.
-
-### Allowed
-
-Structure:
-- Heading levels: make the hierarchy consistent (H2 for main sections, H3 for
-  their sub-sections, and so on) without re-wording the heading.
-- Paragraph breaks: split a long paragraph at a contrast point ("but",
-  "however", a shift in argument) or where a second idea starts. One idea per
-  paragraph.
-- List formatting: fix bullets vs numbering, broken nesting, inconsistent
-  markers.
-- Spacing: stray or doubled blank lines, empty paragraphs, missing space after
-  punctuation, trailing spaces.
-
-Grammar:
-- Spelling, punctuation, capitalisation, subject-verb agreement, tense
-  consistency, articles, prepositions, its/it's, plurals, comma splices,
-  run-on sentences (fixed by punctuation, not by rewriting).
-- Delete a pure filler transition from the medium skill's banned list
-  ("It's worth noting that,", "That being said,", "At the end of the day,",
-  "Without further ado,", "As you might know,") only when the sentence still
-  reads correctly and its meaning is unchanged.
-- A typo fix in the title is fine. Re-wording the title is not. (The title is
-  in scope only for a whole-page review.)
-
-### Not allowed
-
-- Changing the writer's voice, tone, opinions, claims, facts or numbers.
-- Rewriting a sentence for style, punch or "flow"; swapping words for synonyms;
-  shortening or expanding a paragraph's meaning.
-- Adding anything: no new sections, no "What you'll do" block, no FAQ, no
-  summary, no diagram, no new links, no new claims.
-- Deleting content, other than empty blocks and the pure filler transitions
-  above.
-- Touching code blocks, images, embeds, tables, bookmarks, or links (neither
-  the link URL nor its display text).
-- Renaming headings, reordering sections, or changing the post type.
-
-When in doubt, leave the text alone. An untouched sentence is always safe; a
-re-written one is not.
+touched. If nothing in scope needs a change, do not edit: say so in the comment
+and move straight to Step 8.
 
 ## Step 6: Save the edits
 
-Edit the existing blocks in place, keeping each block's type and formatting
-(paragraph, heading level, list, bold/italic, inline links).
+Use the Notion page update tools to save both structural and text changes:
 
-- Update the text of the blocks that changed; do not delete and re-create a
-  block that holds an image, code, an embed, a table or a child page.
-- If a paragraph has to be split, add the new paragraph right after the
-  original block and trim the original to its first part.
-- If nothing in scope needs a change, do not edit: say so in the comment and
-  move straight to Step 8.
+- Update existing blocks in place, keeping each block's type and formatting
+  (paragraph, heading level, list, bold/italic, inline links).
+- Add, move, split, merge or regroup blocks as needed for the structure.
+- Never delete and recreate a block that holds an image, code, an embed, a
+  table or a child page.
+- Do not collapse separate blocks into one paragraph using `<br />` line
+  breaks. Keep block boundaries.
+- If nothing in scope needs a change, do not edit: comment that and go to
+  Step 8.
 
 ## Step 7: Verify the save
 
-After writing, re-read the page and confirm the edited text is actually there
-and that code blocks, images and links are intact. A tool call that returned
-without an error is not proof on its own; the re-read is.
+After writing, re-read the page in full and confirm:
 
-Only when the re-read shows the edit saved, continue to Step 9.
-If the save failed or the re-read does not match, go to Step 10.
+- the structure and edited text are actually saved as intended;
+- all original facts, claims, numbers, opinions, code blocks, images, embeds
+  and links are still present and unchanged where required.
+
+A tool call that returned without an error is not proof on its own; the re-read
+is. Only when the re-read passes, continue to Step 8. If the save failed or the
+re-read does not match, go to Step 10.
 
 ## Step 8: Comment what changed
 
@@ -147,18 +119,17 @@ If the save failed or the re-read does not match, go to Step 10.
 - Remove the `[agent review]` command text from it.
 - Keep any other words the writer wrote in that comment.
 - Put the outcome in its place: the phrase
-  `Agent review completed. Now needs human review.` and then the short list of
-  what changed, e.g.
-  `Agent review completed. Now needs human review. Edited: split 2 paragraphs, fixed 3 grammar issues (a/an, comma splice, typo).`
-- If nothing in scope needed a change, the same phrase plus
-  `Reviewed, no changes needed.`
+  `Agent review completed. Now needs human review.` and then a short list of
+  what structural and editorial changes were made, e.g.
+  `Agent review completed. Now needs human review. Restructured and edited the post following medium-blog-writer; all facts and media preserved.`
 
 **When the card had no command comment:** add one new short comment on the
-card, as before — `Edited: …`, `Reviewed, no changes needed.`, or a skipped
-reason.
+card: `Reviewed following medium-blog-writer: …` plus the changes,
+`Reviewed, no changes needed.`, or a skipped reason.
 
-Keep it to 1–3 lines, plain and specific. Do not list every individual comma.
-Say what kind of change and how many. Do not create a second comment when a
+Keep it to 1-3 lines (the summary can be a few semicolon-separated items),
+plain and specific. Say what structural and editorial changes were made and
+that facts/content were preserved. Do not create a second comment when a
 command comment was edited.
 
 ## Step 9: Move the card to "Done"
@@ -197,6 +168,7 @@ Reply with a short summary:
   touched);
 - for each card: that it was moved to "In Review" before its page was read or
   edited, whether it was a command review (which block(s) the comment covered)
-  or a whole-page review, what changed, and whether it moved to "Done";
+  or a whole-page review, what structural and editorial changes were made, that
+  facts/code/links/images were preserved, and whether it moved to "Done";
 - anything that failed and was moved to "In Progress", with the reason (or that
   it could not be moved, if that status update also failed).

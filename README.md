@@ -7,8 +7,8 @@ co-editor.
 Notion cannot call a Sarvam agent trigger directly. This repository provides
 the missing bridge: Notion sends webhooks to a Cloudflare Worker, the Worker
 verifies and filters them, and then fires the agent's bearer-authenticated
-`notion_review` trigger. The agent edits the Notion card (copy-editing only) and
-moves it through its review statuses.
+`notion_review` trigger. The agent restructures and edits the Notion card
+following `medium-blog-writer` and moves it through its review statuses.
 
 What this repository contains:
 
@@ -74,10 +74,12 @@ stateDiagram-v2
 
 The agent's exact editing rules live in
 [`INSTRUCTIONS.md`](src/build-agent/INSTRUCTIONS.md) and the step-by-step
-review procedure in [`SKILL.md`](src/build-agent/SKILL.md). In short, it is a
-copy-editor for structure and grammar only: it never rewrites the writer's
-voice, meaning, claims, code blocks, links or images, and it never adds new
-content.
+review procedure in
+[`SKILL.md`](src/build-agent/SKILL.md). In
+short, it follows the `medium-blog-writer` skill for structuring and rewriting
+the blog, keeping the draft's facts, voice, tone and natural human-like
+language. It never invents facts, numbers, claims, code or links, and it keeps
+existing code blocks, images, embeds and links intact.
 
 ## Requirements
 
@@ -105,7 +107,7 @@ content.
 | [`src/build-agent/setup.mts`](src/build-agent/setup.mts) | Creates, configures and deploys the Blog Co-Editor agent. |
 | [`src/build-agent/agent-update.mts`](src/build-agent/agent-update.mts) | Replaces an existing agent's instructions, saves a version and redeploys it. |
 | [`src/build-agent/INSTRUCTIONS.md`](src/build-agent/INSTRUCTIONS.md) | The Blog Co-Editor agent's operating instructions. |
-| [`src/build-agent/SKILL.md`](src/build-agent/SKILL.md) | The `blog-card-review` review playbook reference. |
+| [`src/build-agent/SKILL.md`](src/build-agent/SKILL.md) | Local reference copy of the `blog-card-review` review playbook. |
 | [`test/index.test.ts`](test/index.test.ts) | Placeholder Worker test from the template (still expects `Hello World!`). |
 
 ## 1. Install and configure scripts
@@ -155,7 +157,8 @@ does the following:
 4. Prints a Notion sign-in URL. Open it and authorize the app connection.
 5. Adds the `notion_review` webhook trigger (bearer verification, prompt
    `Review page {{ payload.pageId }}. Reason: {{ payload.reason }}`, tool policy
-   limited to `notion_*`).
+   limited to `notion_*` and `skill_view`). `skill_view` is required so the agent
+   can read its attached `blog-card-review` and `medium-blog-writer` skills.
 6. Saves the first version, deploys the agent, and prints the trigger URL and
    tokens.
 
@@ -171,12 +174,9 @@ pnpm run agent-instruction-update
 ```
 
 This requires `SARVAM_API_KEY` and `SARVAM_AGENT_ID`. It replaces the agent's
-instructions, saves a new version and redeploys the latest version.
-
-> Note: `SKILL.md` in this repository is a reference copy of the
-> `blog-card-review` playbook. The setup script attaches skills by name, so
-> upload or update that skill in your Sarvam account separately if its content
-> changes.
+instructions, ensures every trigger's tool policy allows `notion_*` and
+`skill_view`, saves a new version and redeploys it. Skills are managed in the
+Sarvam platform and are not updated by this script.
 
 ## 3. Configure and deploy the Cloudflare Worker
 
@@ -255,10 +255,12 @@ according to your Cloudflare tooling setup, and do not commit them.
    and an `Idempotency-Key` equal to the Notion event ID.
 4. The Sarvam `notion_review` trigger starts the Blog Co-Editor. The agent:
    - moves the card from `Needs review` to `In review` before reading it;
-   - reads the page fully, then edits only in-scope blocks (structure, spelling,
-     punctuation, spacing and grammar);
+   - loads `blog-card-review` and `medium-blog-writer` with `skill_view`;
+   - structures and rewrites the in-scope blocks by following
+     `medium-blog-writer` without inventing facts or touching code blocks,
+     images, embeds or links;
    - saves the edits, re-reads the page to verify them, and posts or updates a
-     short comment describing what changed;
+     short comment describing the structural and editorial changes;
    - moves the card to `Done`. On any failure it moves the card to
      `In progress` and comments why.
 5. A human reviews the `Done` card and either moves it to `Published` or sends
@@ -286,6 +288,10 @@ according to your Cloudflare tooling setup, and do not commit them.
   printed during `setup`, that `NOTION_TOKEN` has access to the database, and
   that the latest instructions were deployed with
   `pnpm run agent-instruction-update`.
+- **The agent ignores the skill rules.** Check that the attached skills are up
+  to date in the Sarvam platform and that the trigger's `tool_policy.allow`
+  includes `skill_view` (so the attached skills are readable). Session
+  transcripts from `agent.session_log` show whether `skill_view` was callable.
 - **`pnpm test` fails.** The existing test is the template placeholder
   (`Hello World!`) and has not been updated for the webhook Worker. Treat it as
   a starting point for real webhook tests rather than a working regression
@@ -297,5 +303,5 @@ according to your Cloudflare tooling setup, and do not commit them.
   HMAC-SHA256 of the raw body.
 - Sarvam trigger tokens are printed to the terminal by `pnpm run setup`. Store
   them in a password manager or secret store, and rotate them if they leak.
-- The agent's trigger tool policy allows only `notion_*` tools, so it cannot
-  post or share content outside Notion.
+- The agent's trigger tool policy allows only `notion_*` and `skill_view`, so it
+  cannot post or share content outside Notion.

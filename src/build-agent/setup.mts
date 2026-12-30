@@ -46,7 +46,7 @@ const agent = await sarvam.agents.create({
 console.log("Agent ID:", agent.id);
 
 await agent.update({
-    description: "Reviews Notion blog cards and fixes structure and grammar for Medium without rewriting.",
+    description: "Reviews Notion blog cards, follows medium-blog-writer to structure and rewrite them, and moves them through review statuses.",
 });
 await sarvam.agents.instructions.replace(agent.id, { data: instructions });
 
@@ -70,7 +70,7 @@ await agent.settings.update({
         name: "notion_review",
         verify: { mode: "bearer" },
         prompt_template: "Review page {{ payload.pageId }}. Reason: {{ payload.reason }}.",
-        tool_policy: { allow: ["notion_*"] },
+        tool_policy: { allow: ["notion_*", "skill_view"] },
     }],
 });
 

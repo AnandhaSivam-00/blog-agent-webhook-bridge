@@ -7,6 +7,7 @@
         "list": "tsx src/build-agent/list.mts",
         "setup": "tsx src/build-agent/setup.mts",
         "agent-instruction-update": "tsx src/build-agent/agent-update.mts",
+        "notion-oauth": "tsx src/build-agent/notion-oauth.mts",
         "typecheck": "tsc --noEmit",
         "dev": "cf dev",
         "build": "cf build",
